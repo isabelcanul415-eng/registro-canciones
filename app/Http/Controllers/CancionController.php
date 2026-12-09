@@ -1,0 +1,12 @@
+<?php
+namespace App\Http\Controllers;
+use App\Models\Cancion; use App\Models\Artista; use App\Models\Album; use Illuminate\Http\Request;
+class CancionController extends Controller {
+ public function index(Request $request){$canciones=Cancion::with(['artista','album'])->when($request->buscar,function($q,$s){$q->where('titulo','like',"%$s%")->orWhere('genero','like',"%$s%")->orWhereHas('artista',fn($a)=>$a->where('nombre','like',"%$s%"));})->latest()->paginate(10)->withQueryString();return view('canciones.index',compact('canciones'));}
+ public function create(){$artistas=Artista::orderBy('nombre')->get();$albums=Album::with('artista')->orderBy('nombre')->get();return view('canciones.create',compact('artistas','albums'));}
+ public function store(Request $r){$d=$r->validate(['titulo'=>'required|string|max:150','genero'=>'required|string|max:100','artista_id'=>'required|exists:artistas,id','album_id'=>'required|exists:albums,id']);$album=Album::findOrFail($d['album_id']);if((int)$album->artista_id!==(int)$d['artista_id']){return back()->withErrors(['album_id'=>'El álbum seleccionado no pertenece al artista elegido.'])->withInput();}Cancion::create($d + ['artista'=>$album->artista->nombre, 'album'=>$album->nombre]);return redirect()->route('canciones.index')->with('ok','Canción registrada correctamente.');}
+ public function show(Cancion $cancione){$cancion=$cancione->load(['artista','album']);return view('canciones.show',compact('cancion'));}
+ public function edit(Cancion $cancione){$cancion=$cancione;$artistas=Artista::orderBy('nombre')->get();$albums=Album::with('artista')->orderBy('nombre')->get();return view('canciones.edit',compact('cancion','artistas','albums'));}
+ public function update(Request $r,Cancion $cancione){$d=$r->validate(['titulo'=>'required|string|max:150','genero'=>'required|string|max:100','artista_id'=>'required|exists:artistas,id','album_id'=>'required|exists:albums,id']);$album=Album::findOrFail($d['album_id']);if((int)$album->artista_id!==(int)$d['artista_id']){return back()->withErrors(['album_id'=>'El álbum seleccionado no pertenece al artista elegido.'])->withInput();}$cancione->update($d + ['artista'=>$album->artista->nombre, 'album'=>$album->nombre]);return redirect()->route('canciones.index')->with('ok','Canción actualizada.');}
+ public function destroy(Cancion $cancione){$cancione->delete();return redirect()->route('canciones.index')->with('ok','Canción eliminada.');}
+}

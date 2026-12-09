@@ -1,0 +1,1 @@
+@extends('layouts.app') @section('title', $registro->exists ? 'Editar' : 'Agregar') @section('content')<div class="card p-4 mx-auto" style="max-width:650px"><h1 class="h3 mb-3">{{ $registro->exists ? 'Editar' : 'Agregar' }} artista</h1><form method="POST" action="{{ route('artistas.store') }}">@csrf @include('artistas.form')</form></div>@endsection

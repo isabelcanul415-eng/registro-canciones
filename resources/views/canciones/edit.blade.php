@@ -1,0 +1,1 @@
+@extends('layouts.app') @section('title','Editar canción') @section('content')<div class="card p-4 mx-auto" style="max-width:700px"><h1 class="h3">Editar canción</h1><form method="POST" action="{{ route('canciones.update',$cancion) }}">@csrf @method('PUT') @include('canciones.form')</form></div>@endsection

@@ -1,0 +1,1 @@
+@extends('layouts.app') @section('title','Agregar canción') @section('content')<div class="card p-4 mx-auto" style="max-width:700px"><h1 class="h3">Agregar canción</h1><form method="POST" action="{{ route('canciones.store') }}">@csrf @include('canciones.form')</form></div>@endsection
